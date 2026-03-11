@@ -1,0 +1,133 @@
+Descriere proiect:
+
+Proiectul "Spanzuratoarea" este un joc multiplayer, realizat într-o arhitectură client–server, cu suport:
+
+-Comunicare bidirecțională TCP și UDP
+-Interfață grafică
+-Complexitate: camere, dueluri simultane, joc dublu pentru fiecare pereche
+-Multiplatformă (Windows, Linux, macOS)
+-Mai multe limbaje de programare
+
+Este un joc în care doi jucători se conectează în aceeași cameră, își aleg cuvintele unul altuia și concurează pentru a ghici cuvântul adversarului, iar cine ghiceste din cele mai putine incercari castiga.
+
+1. Client si Server bidirecțional UDP și TCP
+
+Proiectul folosește:
+
+-TCP pentru conectare, trimitere mesaje structurale (join, words, guess, state, end), menținerea conexiunii sigure și ordonate
+
+-UDP pentru menținerea ping-ului, verificarea prezenței (UDP este inițializat în server.py)
+
+2. Mai multe limbaje de programare
+
+Proiectul este implementat în Python, dar poate comunica cu clienți scriși în alte limbaje fiindcă:
+
+-protocolul este JSON universal
+-transportul folosește TCP/UDP standard
+
+3. Functioneaza pe mai multe sisteme de operare
+
+-Programul funcționează pe: Windows, Linux, macOS
+
+Datorită
+-Tkinter este cross-platform
+-Socket-urile Python sunt cross-platform
+
+4. Concurență (procese/threads)
+
+Serverul este multi-threaded:
+-fiecare client primește un thread dedicat
+-camerele permit jocuri simultane
+-serverul gestionează mai multe dueluri fără blocare
+
+Thread-uri apar în:
+-server.py funcția handle_client rulează pe thread separat
+-ascultarea TCP este pe un thread
+-ascultarea UDP este pe alt thread
+
+5. Atuuri ale proiectului:
+-camere multiple independente
+-două jocuri Hangman simultane într-un singur duel
+-rematch logic cu sincronizare între clienți
+-protocol JSON complet
+
+
+Comunicarea TCP/UDP
+-TCP-
+
+Clientul se conectează cu nume, cameră, IP server
+-Serverul confirmă conexiunea.
+-Se trimit: cuvântul ales, actualizări de stare, greșeli, litere folosite, final de joc, cereri de rematch
+
+-UDP-
+
+-Clientul trimite: sock.sendto(b"sub", (server_ip, UDP_PORT))
+-UDP servește ca:
+    -mecanism de detectare prezență
+    -suport pentru cerința de client–server bidirecțional UDP
+    -Serverul rulează permanent un listener UDP într-un thread dedicat
+
+
+
+Arhitectura proiectului:
+
+client.py        — lansează gui-ul
+client_TCP.py    — conectare TCP
+client_UDP.py    — socket UDP
+gui.py           — interfață grafică, conexiune TCP, event loop
+game.py          — logica jocului Hangman
+protocol.py      — codificare/decodificare JSON
+server.py        — server TCP+UDP, camere, dueluri, threading
+main.py          — rulează serverul
+
+1.client.py
+
+-Punctul de intrare al clientului
+-Creează fereastra GUI
+-Inițiază conexiunea la server
+
+2. client_UDP.py
+-Creează un socket UDP
+-Bind pe port local
+-Ascultă în fundal (thread separat)
+-Rulează până când clientul este închis
+-close() închide socketul și oprește thread-ul
+
+
+3. client_TCP.py
+- Realizarea conexiunii TCP
+- Creează un socket TCP
+- Ascultarea mesajelor în fundal (thread separat)
+- Primește datele de la server
+- Trimiterea mesajelor JSON
+- Gestionarea erorilor, dacă conexiunea pică se apelează gui.disconnect()
+
+2.gui.py
+
+-Gestionarea interfeței grafice
+-conectare
+-Alegere cuvânt
+-Desenare Hangman
+-Tastatură virtuală
+-Comunicare TCP cu serverul
+-thread dedicat recepției mesajelor
+
+3.game.py
+-mascarea cuvântului
+-verificarea literelor
+-numărarea greșelilor
+-finalizarea jocului
+
+4.protocol.py
+-codificarea JSON
+-Asigură compatibilitate cu alte limbaje
+
+5.server.py
+-Server multi-threaded
+-menegeriaza de camere
+-Găzduiește două jocuri Hangman / cameră
+-Procesează mesaje: join, set_word, guess, rematch
+-Analizează finalul și trimite rezultatele
+
+6.main.py
+-Rulează serverul și afișează informații utile
